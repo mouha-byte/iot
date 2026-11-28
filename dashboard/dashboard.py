@@ -102,7 +102,6 @@ def require_auth():
 
 
 HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="refresh" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Passerelle IoT — Supervision</title>
 <style>
@@ -124,20 +123,20 @@ HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
  code{color:#fbbf24}
 </style></head><body>
 <h1>Passerelle Sécurité IoT — Supervision temps réel</h1>
-<div class="sub">rpi-gateway {{ gateway }} ·
+<div class="sub" id="status-line">rpi-gateway {{ gateway }} ·
  IDS : {% if status.alive %}<span class="ok">● actif</span> ({{ status.iface }}, {{ status.packets }} paquets analysés)
  {% else %}<span class="ko">● arrêté</span>{% endif %} ·
  MQTT : {% if mqtt_ok %}<span class="ok">● connecté</span>{% else %}<span class="ko">● déconnecté</span>{% endif %} ·
  liste blanche : <span class="muted">{{ whitelist|join(', ') }}</span></div>
 
-<div class="kpis">
+<div class="kpis" id="kpis">
  <div class="kpi"><b>{{ n_alerts }}</b><span>alertes IDS</span></div>
  <div class="kpi"><b>{{ blocked|length }}</b><span>IPs isolées</span></div>
  <div class="kpi"><b>{{ n_cowrie }}</b><span>tentatives Telnet/SSH</span></div>
  <div class="kpi"><b>{{ n_cam }}</b><span>tentatives caméra</span></div>
 </div>
 
-<div class="grid">
+<div class="grid" id="grid">
  <div class="card"><h2>Alertes IDS IA &amp; explicabilité SHAP</h2>
   <table><tr><th>Heure</th><th>IP</th><th>Score</th><th>Raisons SHAP (valeur, impact)</th><th>Réponse</th></tr>
   {% for a in alerts %}<tr>
@@ -177,7 +176,19 @@ HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
    <td>{{ c.path }} {% if c.extra.username is defined %}{{ c.extra.username }} / {{ c.extra.password }}{% endif %}</td>
   </tr>{% else %}<tr><td colspan="4" class="muted">Aucune capture.</td></tr>{% endfor %}
   </table></div>
-</div></body></html>"""
+</div>
+<script>
+// Actualise le contenu toutes les 4 s sans recharger la page (pas de chargement permanent)
+setInterval(async () => {
+  try {
+    const r = await fetch(location.pathname, {cache: "no-store", signal: AbortSignal.timeout(3500)});
+    if (!r.ok) return;
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    ["status-line", "kpis", "grid"].forEach(id =>
+      document.getElementById(id).replaceWith(doc.getElementById(id)));
+  } catch (e) { /* passerelle momentanément injoignable : on réessaie */ }
+}, 4000);
+</script></body></html>"""
 
 COWRIE_EVENTS = {"cowrie.login.failed", "cowrie.login.success", "cowrie.command.input",
                  "cowrie.session.connect"}

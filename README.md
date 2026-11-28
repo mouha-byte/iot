@@ -34,6 +34,7 @@ Le projet se déploie **sans modification** sur un vrai Raspberry Pi 4/5 (64 bit
 |---|---|---|
 | Câble USB-C → Mac | — | Alimentation 5 V, flashage, moniteur série 115200 bauds |
 | Bouton FLASH (ESP8266) / BOOT (ESP32) | GPIO 0 | Appui court : bascule mode NORMAL ⇄ FLOOD (objet compromis) |
+| Capteur DHT11 (VCC → 3V3, GND → GND) | DATA → GPIO 5 (D1) | Température et humidité de la télémétrie (simulées et signalées si absent) |
 | LED bleue intégrée | GPIO 2 | Flash = message envoyé · clignotement rapide = flood · lent = hors ligne |
 | (option) LED externe | GPIO 2 → 220 Ω → GND | Même indication, plus visible en vidéo |
 

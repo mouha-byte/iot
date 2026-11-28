@@ -8,3 +8,4 @@ ids/ids_model.joblib
 .DS_Store
 secrets.h
 captures/
+rapport/
