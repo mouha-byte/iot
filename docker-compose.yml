@@ -1,0 +1,40 @@
+# Honeypots + broker MQTT de la passerelle IoT (Raspberry Pi virtualisé)
+# Lancement : docker compose up -d --build
+#
+# Ports exposés :
+#   2222 -> SSH piégé (Cowrie)      23 -> Telnet piégé (Cowrie, cible favorite de Mirai)
+#   1883 -> Broker MQTT (Mosquitto)  8080 -> Fausse caméra IP (Flask)
+# Le vrai SSH d'administration reste sur le port 22 de la VM.
+
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: iot_honeypot_cowrie
+    environment:
+      # Telnet est désactivé par défaut dans Cowrie : on l'active explicitement
+      - COWRIE_TELNET_ENABLED=yes
+    ports:
+      - "2222:2222"   # SSH honeypot
+      - "23:2223"     # Telnet honeypot
+    volumes:
+      - ./logs/cowrie:/cowrie/cowrie-git/var/log/cowrie
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: iot_mqtt_broker
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./logs/mosquitto:/mosquitto/log
+    restart: unless-stopped
+
+  camera_honeypot:
+    build: ./camera_honeypot
+    container_name: iot_honeypot_camera
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./logs:/logs
+    restart: unless-stopped
