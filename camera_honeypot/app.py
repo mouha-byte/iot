@@ -56,7 +56,7 @@ def login():
     user = request.form.get("username", "")[:64]
     pwd = request.form.get("password", "")[:64]
     log_event("login_attempt", {"username": user, "password": pwd})
-    return render_template_string(HTML_LOGIN, msg="Identifiants invalides."), 401
+    return render_template_string(HTML_LOGIN, msg="Identifiants invalides.")  # 200, comme un vrai formulaire
 
 
 @app.route("/<path:subpath>", methods=["GET", "POST"])

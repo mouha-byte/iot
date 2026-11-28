@@ -8,6 +8,7 @@ Lancement (depuis la racine du projet) :
     sudo ./venv/bin/python ids/ids_realtime.py
 """
 import datetime
+import ipaddress
 import json
 import time
 
@@ -16,7 +17,7 @@ import shap
 from scapy.all import sniff
 
 import firewall
-from config import (ALERTS_FILE, IDS_THRESHOLD, IFACE, MODEL_PATH, STATUS_FILE,
+from config import (ALERTS_FILE, GATEWAY_IP, IDS_THRESHOLD, IFACE, MODEL_PATH, STATUS_FILE,
                     WHITELIST_IPS)
 from extract_features import FEATURE_COLS, packets_to_features
 from shap_utils import attack_shap_values
@@ -28,6 +29,15 @@ def top_shap_reasons(explainer, row_df, k=3):
     vals = attack_shap_values(explainer, row_df)[0]
     pairs = sorted(zip(FEATURE_COLS, vals, row_df.iloc[0]), key=lambda x: abs(x[1]), reverse=True)
     return [{"feature": f, "value": float(v), "impact": round(float(s), 3)} for f, s, v in pairs[:k]]
+
+
+def capture_filter():
+    """Seul le trafic du réseau local destiné à la passerelle est analysé : les
+    réponses de serveurs Internet (mises à jour, DNS) ne sont jamais bloquées."""
+    if not GATEWAY_IP:
+        return "ip"
+    lan = ipaddress.ip_network(f"{GATEWAY_IP}/24", strict=False)
+    return f"ip and dst host {GATEWAY_IP} and src net {lan}"
 
 
 def write_status(stats):
@@ -45,7 +55,7 @@ def main():
     print(f"[IDS] Écoute sur {IFACE} | seuil={IDS_THRESHOLD} | liste blanche={sorted(WHITELIST_IPS)}")
     while True:
         t_window = time.perf_counter()
-        pkts = sniff(iface=IFACE, timeout=WINDOW_SEC, filter="ip", store=True)
+        pkts = sniff(iface=IFACE, timeout=WINDOW_SEC, filter=capture_filter(), store=True)
         df = packets_to_features(pkts, window_sec=WINDOW_SEC + 1)  # 1 seule fenêtre par capture
         stats["windows"] += 1
         stats["packets"] += len(pkts)

@@ -1,5 +1,5 @@
 /*
- * Nœud IoT ESP32 — Projet 10 : Honeypot IoT & IDS IA
+ * Nœud IoT ESP8266 / ESP32 — Projet 10 : Honeypot IoT & IDS IA
  *
  * Mode NORMAL  : publie une télémétrie toutes les 5 s sur iot/esp32/telemetry
  *                (LED : flash bref à chaque envoi)
@@ -10,20 +10,32 @@
  * Un appui court sur le bouton BOOT (GPIO 0) bascule NORMAL <-> FLOOD.
  * (Plus pratique que de maintenir le bouton pendant une capture ou la démo.)
  *
- * Bibliothèques : carte « esp32 » (Espressif) + PubSubClient (Nick O'Leary)
+ * Bibliothèques : carte « esp8266 » ou « esp32 » + PubSubClient (Nick O'Leary)
  * Moniteur série : 115200 bauds
  */
-#include <WiFi.h>
+#ifdef ESP8266
+  #include <ESP8266WiFi.h>
+#else
+  #include <WiFi.h>
+#endif
 #include <PubSubClient.h>
 
-// --- PARAMÈTRES À ADAPTER ---
-const char* WIFI_SSID = "VOTRE_WIFI_LABO";
-const char* WIFI_PASS = "VOTRE_MOT_DE_PASSE";
-const char* MQTT_HOST = "192.168.10.10";  // IP de la passerelle (VM rpi-gateway)
+// --- PARAMÈTRES : à adapter dans secrets.h (voir secrets.example.h) ---
+#include "secrets.h"
+const char* WIFI_SSID = SECRET_WIFI_SSID;
+const char* WIFI_PASS = SECRET_WIFI_PASS;
+const char* MQTT_HOST = SECRET_MQTT_HOST;  // IP de la passerelle
 const int   MQTT_PORT = 1883;
 
-const int BOOT_BTN_PIN = 0;  // bouton BOOT intégré
-const int LED_PIN      = 2;  // LED bleue intégrée
+const int BOOT_BTN_PIN = 0;  // bouton FLASH (ESP8266) ou BOOT (ESP32)
+const int LED_PIN      = 2;  // LED intégrée
+
+// La LED intégrée de l'ESP8266 est inversée (allumée à l'état bas)
+#ifdef ESP8266
+  const int LED_ON = LOW,  LED_OFF = HIGH;
+#else
+  const int LED_ON = HIGH, LED_OFF = LOW;
+#endif
 
 WiFiClient espClient;
 PubSubClient client(espClient);
@@ -43,7 +55,7 @@ void setup_wifi() {
     delay(500);
     Serial.print(".");
   }
-  Serial.printf("\nConnecté ! IP ESP32 : %s  (à reporter dans lab.env : ESP32_IP)\n",
+  Serial.printf("\nConnecté ! IP de la carte : %s  (à reporter dans lab.env : ESP32_IP)\n",
                 WiFi.localIP().toString().c_str());
 }
 
@@ -85,6 +97,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(BOOT_BTN_PIN, INPUT_PULLUP);
   pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LED_OFF);
   setup_wifi();
   client.setServer(MQTT_HOST, MQTT_PORT);
   client.setCallback(callback);
@@ -131,8 +144,8 @@ void loop() {
                      ",\"rssi\":" + String(rssi) + "}";
     client.publish("iot/esp32/telemetry", payload.c_str());
     Serial.println("Publié (normal) : " + payload);
-    digitalWrite(LED_PIN, HIGH);
+    digitalWrite(LED_PIN, LED_ON);
     delay(50);
-    digitalWrite(LED_PIN, LOW);
+    digitalWrite(LED_PIN, LED_OFF);
   }
 }

@@ -30,7 +30,7 @@ PCAP="logs/pcap/${TYPE}_${STAMP}.pcap"
 CSV="logs/datasets/${TYPE}_${STAMP}.csv"
 
 echo "==> Capture '$TYPE' (src $HOST, label=$LABEL) pendant ${DURATION}s sur $IFACE..."
-timeout "$DURATION" tcpdump -i "$IFACE" -w "$PCAP" "src host $HOST" || true
+timeout "$DURATION" tcpdump -Z root -i "$IFACE" -w "$PCAP" "src host $HOST" || true
 
 echo "==> Extraction des caractéristiques"
 ./venv/bin/python ids/extract_features.py "$PCAP" "$LABEL" "$CSV"

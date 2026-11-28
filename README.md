@@ -2,8 +2,8 @@
 
 Passerelle de sécurité IoT qui **attire** les attaquants avec des honeypots (Telnet/SSH, MQTT, caméra IP),
 **détecte** les comportements malveillants avec un modèle **Random Forest** expliqué par **SHAP**, et
-**isole** automatiquement l'IP fautive avec `iptables`. Un **ESP32 réel** produit le trafic légitime
-et peut simuler un objet compromis (botnet type Mirai).
+**isole** automatiquement l'IP fautive avec `iptables`. Un objet IoT réel (**ESP8266** NodeMCU, firmware
+compatible **ESP32**) produit le trafic légitime et peut simuler un objet compromis (botnet type Mirai).
 
 ## 1. Architecture
 
@@ -28,12 +28,12 @@ même architecture, même code. L'émulation du matériel Pi (QEMU `raspi3b`) a 
 lente, 1 Go de RAM au maximum et pas de pont réseau Wi-Fi, donc incompatible avec Docker et le modèle IA.
 Le projet se déploie **sans modification** sur un vrai Raspberry Pi 4/5 (64 bits).
 
-## 2. Câblage de l'ESP32
+## 2. Câblage de la carte (ESP8266 ou ESP32)
 
 | Élément | Broche | Rôle |
 |---|---|---|
 | Câble USB-C → Mac | — | Alimentation 5 V, flashage, moniteur série 115200 bauds |
-| Bouton BOOT intégré | GPIO 0 | Appui court : bascule mode NORMAL ⇄ FLOOD (objet compromis) |
+| Bouton FLASH (ESP8266) / BOOT (ESP32) | GPIO 0 | Appui court : bascule mode NORMAL ⇄ FLOOD (objet compromis) |
 | LED bleue intégrée | GPIO 2 | Flash = message envoyé · clignotement rapide = flood · lent = hors ligne |
 | (option) LED externe | GPIO 2 → 220 Ω → GND | Même indication, plus visible en vidéo |
 
@@ -61,10 +61,12 @@ docker compose up -d --build
 docker ps                       # 3 conteneurs « Up »
 ```
 
-### 3.3 ESP32
-Ouvrez `esp32/esp32_iot_node/esp32_iot_node.ino` dans l'IDE Arduino (carte *esp32* d'Espressif et bibliothèque
-*PubSubClient*). Renseignez `WIFI_SSID`, `WIFI_PASS` et `MQTT_HOST` = IP de la passerelle, puis téléversez.
-Reportez l'IP affichée sur le moniteur série dans `lab.env` (`ESP32_IP`). Pour vérifier la réception :
+### 3.3 Carte ESP8266 / ESP32
+1. Copiez `esp32/esp32_iot_node/secrets.example.h` en `secrets.h` (ignoré par Git) et renseignez le Wi-Fi
+   (2,4 GHz) et l'IP de la passerelle.
+2. Installez la carte (*esp8266* ou *esp32*) et la bibliothèque *PubSubClient*, puis téléversez
+   `esp32_iot_node.ino` (carte « NodeMCU 1.0 » pour l'ESP8266).
+3. Reportez l'IP affichée sur le moniteur série (115200) dans `lab.env` (`ESP32_IP`). Vérification :
 ```bash
 mosquitto_sub -h localhost -t 'iot/#' -v
 ```
@@ -95,21 +97,25 @@ Résultats : `ids/ids_model.joblib` et, pour le rapport, `logs/report/metrics.js
 **Variables (fenêtre de 2 s, par IP source)** : `pkt_count`, `byte_count`, `avg_pkt_len`, `syn_count`,
 `unique_dst_ports`, `has_mqtt_port`, `has_honeypot_port`.
 
-## 5. Démonstration
+## 5. Démonstration et tests
 
+Sur la passerelle :
 ```bash
-# Terminal 1 : IDS temps réel
-sudo ./venv/bin/python ids/ids_realtime.py
-# Terminal 2 : dashboard → http://<IP_RPI>:5000 (identifiants de lab.env)
-sudo ./venv/bin/python dashboard/dashboard.py
+./scripts/demo.sh start     # honeypots + IDS + dashboard (services)
+./scripts/demo.sh logs      # alertes de l'IDS en direct
+./scripts/demo.sh reset     # débloque tout et efface les alertes
+./scripts/demo.sh stop
 ```
-1. L'ESP32 envoie sa télémétrie : elle s'affiche dans le dashboard, sans aucune alerte.
-2. Kali lance `./kali_attacks.sh <IP_RPI> scan` puis `telnet`, `web` et `mqtt` : alerte, raisons SHAP et isolement.
-   Preuve du blocage : `sudo iptables -L DOCKER-USER -n` (Kali ne reçoit plus de réponse).
-3. Appui sur BOOT de l'ESP32 : l'ESP32 est isolé à son tour (sa LED clignote lentement : hors ligne).
-4. Bouton **Débloquer** sur le dashboard : l'ESP32 se reconnecte tout seul.
+Dashboard : `http://<IP_PASSERELLE>:5000` (identifiants dans `lab.env`).
 
-Pour tout réinitialiser : `sudo ./venv/bin/python scripts/unblock_all.py`
+Test de bout en bout depuis le Mac (clé SSH installée sur les deux VMs) :
+```bash
+./scripts/test_demo.sh <IP_PASSERELLE> <IP_KALI>
+```
+
+Scénario de soutenance : télémétrie normale → attaques `./kali_attacks.sh <IP> scan|telnet|web|mqtt`
+(alerte, raisons SHAP, blocage) → appui sur FLASH (la carte est isolée) → bouton **Débloquer**.
+Le mode guidé et les résultats attendus sont décrits dans [docs/GUIDE_TEST_ET_RAPPORT.md](docs/GUIDE_TEST_ET_RAPPORT.md).
 
 ## 6. Choix techniques
 
@@ -149,6 +155,7 @@ iot-sec-lab/
 │   ├── firewall.py             iptables (INPUT + DOCKER-USER)
 │   └── shap_utils.py
 ├── dashboard/dashboard.py      supervision web
-├── esp32/esp32_iot_node/       firmware Arduino
-└── scripts/                    installation, captures, attaques Kali, déblocage
+├── esp32/esp32_iot_node/       firmware Arduino (secrets.h privé)
+├── docs/                       guide de test et de rédaction du rapport
+└── scripts/                    installation, captures, attaques, démo, test, déblocage
 ```
