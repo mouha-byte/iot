@@ -1,0 +1,24 @@
+== 1. Services
+  [OK]    3 conteneurs actifs
+  [OK]    IDS actif
+  [OK]    dashboard actif
+  [OK]    port 23 ouvert
+  [OK]    port 2222 ouvert
+  [OK]    port 1883 ouvert
+  [OK]    port 8080 ouvert
+  [OK]    dashboard refuse l'accès anonyme (401)
+  [OK]    télémétrie ESP reçue
+== 2. Trafic normal : aucune IP bloquée (30 s)
+  [OK]    ESP non bloqué en usage normal
+== 3. Attaque depuis Kali : détection et isolement
+  [OK]    Kali joint la caméra avant l'attaque
+  [OK]    Kali bloqué (INPUT + DOCKER-USER)
+  [OK]    Kali ne joint plus la caméra
+  [OK]    alerte avec explication SHAP
+  durée de la séquence : 14 s
+{"timestamp": "2026-11-28T23:40:34.039444+00:00", "src_ip": "10.122.232.253", "probability": 1.0, "pkt_count": 1622, "syn_count": 1616, "unique_dst_ports": 1619, "isolated": true, "response_ms": 2094.3, "shap_top3": [{"feature": "pkt_count", "value": 1622.0, "impact": 0.176}, {"feature": "byte_count", "value": 94052.0, "impact": 0.147}, {"feature": "syn_count", "value": 1616.0, "impact": 0.105}]}
+== 4. Déblocage
+Débloquées : ['10.122.232.253']
+  [OK]    Kali rejoint la caméra après déblocage
+
+Résultat : 15 réussi(s), 0 échec(s)

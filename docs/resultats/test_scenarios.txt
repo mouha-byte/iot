@@ -1,0 +1,5 @@
+web DETECTE (1.0, 388, 61, 1, 2060.7, True)
+probe DETECTE (0.99, 49, 7, 1, 2044.4, True)
+mqtt DETECTE (1.0, 311, 1, 1, 2072.5, True)
+ssh DETECTE (0.82, 216, 17, 1, 2079.7, True)
+telnet DETECTE (1.0, 24, 4, 1, 2056.4, True)
