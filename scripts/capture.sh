@@ -5,6 +5,8 @@
 #   sudo ./scripts/capture.sh normal_mac   180   # trafic d'admin du Mac (SSH, dashboard)
 #   sudo ./scripts/capture.sh attack       300   # pendant les attaques Kali
 #   sudo ./scripts/capture.sh esp32_flood  120   # ESP32 en mode FLOOD (appui sur BOOT)
+#   Un 3e argument remplace l'adresse suivie (ex. une seconde carte) :
+#   sudo ./scripts/capture.sh normal 600 192.168.1.50
 #
 # Chaque capture ne garde que les paquets ÉMIS par l'appareil concerné
 # (src host), ce qui évite d'étiqueter « attaque » du trafic légitime.
@@ -23,11 +25,12 @@ case "$TYPE" in
   esp32_flood) HOST="$ESP32_IP"; LABEL=1 ;;
   *) echo "Type inconnu : $TYPE"; exit 1 ;;
 esac
+HOST="${3:-$HOST}"
 
 STAMP="$(date +%Y%m%d_%H%M%S)"
 mkdir -p logs/pcap logs/datasets
-PCAP="logs/pcap/${TYPE}_${STAMP}.pcap"
-CSV="logs/datasets/${TYPE}_${STAMP}.csv"
+PCAP="logs/pcap/${TYPE}_${HOST}_${STAMP}.pcap"
+CSV="logs/datasets/${TYPE}_${HOST}_${STAMP}.csv"
 
 echo "==> Capture '$TYPE' (src $HOST, label=$LABEL) pendant ${DURATION}s sur $IFACE..."
 timeout "$DURATION" tcpdump -Z root -i "$IFACE" -w "$PCAP" "src host $HOST" || true

@@ -1,0 +1,35 @@
+== Phase 1 : services
+  [OK]    3 honeypots actifs
+  [OK]    IDS et dashboard actifs
+  [OK]    port 23 ouvert
+  [OK]    port 2222 ouvert
+  [OK]    port 1883 ouvert
+  [OK]    port 8080 ouvert
+  [OK]    port 5000 ouvert
+  [OK]    dashboard protégé (401)
+== Phase 2 : fonctionnement normal (60 s)
+  [OK]    usage normal : ESP8266 (10.52.126.144) émet
+  [OK]    usage normal : ESP32 (10.52.126.99) émet
+  [OK]    aucune carte bloquée après 60 s
+== Phase 3 : attaques depuis Kali, une par une
+  [OK]    attaque 'scan' détectée, Kali isolée
+          score=1.0 paquets=2041 traitement=2392.5 ms
+  [OK]    attaque 'web' détectée, Kali isolée
+          score=1.0 paquets=345 traitement=2187.6 ms
+  [OK]    attaque 'probe' détectée, Kali isolée
+          score=0.94 paquets=49 traitement=2169.6 ms
+  [OK]    attaque 'mqtt' détectée, Kali isolée
+          score=1.0 paquets=306 traitement=2183.9 ms
+  [OK]    attaque 'ssh' détectée, Kali isolée
+          score=1.0 paquets=95 traitement=2155.7 ms
+  [OK]    attaque 'telnet' détectée, Kali isolée
+          score=1.0 paquets=24 traitement=2186.1 ms
+== Phase 4 : isolement sélectif (Kali bloquée, les cartes continuent)
+  [OK]    Kali est bloquée
+  [OK]    Kali ne joint plus la caméra
+  [OK]    aucune carte bloquée
+  [OK]    pendant le blocage de Kali : ESP8266 (10.52.126.144) émet
+  [OK]    pendant le blocage de Kali : ESP32 (10.52.126.99) émet
+  [OK]    Kali revient après déblocage
+
+Résultat : 23 réussi(s), 0 échec(s)

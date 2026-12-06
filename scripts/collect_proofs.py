@@ -4,6 +4,7 @@ Lancé depuis le Mac : python3 scripts/collect_proofs.py <IP_PASSERELLE> [étiqu
 Produit captures/<étiquette>/preuves.md et des images PNG. Aucun mot de passe n'est enregistré.
 """
 import base64
+import os
 import datetime
 import subprocess
 import sys
@@ -16,7 +17,7 @@ GW = sys.argv[1]
 TAG = sys.argv[2] if len(sys.argv) > 2 else datetime.datetime.now().strftime("%Y%m%d_%H%M")
 OUT = ROOT / "captures" / TAG
 OUT.mkdir(parents=True, exist_ok=True)
-SSH = ["ssh", "-i", str(Path.home() / ".ssh/iot_lab"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", f"kali@{GW}"]
+SSH = ["ssh", "-i", str(Path.home() / ".ssh/iot_lab"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", f"{os.environ.get('GW_USER', 'kali')}@{GW}"]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -88,7 +89,7 @@ except Exception as exc:
 
 for name in ("confusion_matrix.png", "feature_importance.png", "shap_summary.png"):
     r = subprocess.run(["scp", "-q", "-i", str(Path.home() / ".ssh/iot_lab"), "-o", "BatchMode=yes",
-                        f"kali@{GW}:iot-sec-lab/logs/report/{name}", str(OUT / name)], capture_output=True)
+                        f"{os.environ.get('GW_USER', 'kali')}@{GW}:iot-sec-lab/logs/report/{name}", str(OUT / name)], capture_output=True)
     if r.returncode == 0:
         doc += [f"## {name}", f"![{name}]({name})", ""]
 

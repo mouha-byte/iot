@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شرح مشروع الحارس الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2; --card:#ffffff; --ink:#1c1b18; --muted:#5d5a52; --line:#e3e0d7;
+  --accent:#1f5fa8; --accent-soft:#e6eef8; --warn:#9a5b00; --warn-soft:#fdf3e2;
+  --ok:#1d7a46; --bad:#b0302c; --code:#f0eee8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15161a; --card:#1e2026; --ink:#ecebe6; --muted:#a9a69c; --line:#33353d;
+    --accent:#7fb0ec; --accent-soft:#1d2a3b; --warn:#f0b35a; --warn-soft:#33281a;
+    --ok:#6ccf98; --bad:#f08a85; --code:#2a2c33;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15161a; --card:#1e2026; --ink:#ecebe6; --muted:#a9a69c; --line:#33353d;
+  --accent:#7fb0ec; --accent-soft:#1d2a3b; --warn:#f0b35a; --warn-soft:#33281a;
+  --ok:#6ccf98; --bad:#f08a85; --code:#2a2c33;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Naskh Arabic","Geeza Pro","Arial",sans-serif;font-size:18px;line-height:1.85}
+main{max-width:880px;margin:0 auto;padding:28px 16px 64px}
+h1,h2,h3{font-family:"Noto Sans Arabic","Noto Naskh Arabic",sans-serif;line-height:1.4}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);margin:.2em 0 .3em;color:var(--accent)}
+h2{font-size:1.45rem;margin:2.2em 0 .7em;padding-bottom:.3em;border-bottom:2px solid var(--accent)}
+h3{font-size:1.12rem;margin:1.4em 0 .5em}
+p{margin:.6em 0}
+.lead{font-size:1.12rem;color:var(--muted)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:ui-monospace,Menlo,monospace;
+  font-size:.86em;background:var(--code);padding:0 .35em;border-radius:5px}
+.en{direction:ltr;unicode-bidi:isolate;font-family:system-ui,-apple-system,sans-serif;font-size:.9em;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.note{background:var(--warn-soft);border-inline-start:5px solid var(--warn);border-radius:10px;padding:12px 16px;margin:14px 0}
+.note b{color:var(--warn)}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:420px}
+th,td{padding:9px 12px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--accent-soft);font-family:"Noto Sans Arabic",sans-serif;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:600}
+.ok{color:var(--ok);font-weight:700}
+.todo{color:var(--warn);font-weight:700}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+nav.toc a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;
+  color:var(--accent);text-decoration:none;font-size:.95rem}
+/* المخطط */
+.diagram{display:grid;grid-template-columns:1fr auto 1.25fr auto 1fr;gap:10px;align-items:center;margin:16px 0}
+.col{display:flex;flex-direction:column;gap:10px}
+.node{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.6}
+.node strong{display:block;font-family:"Noto Sans Arabic",sans-serif}
+.node.gw{border-color:var(--accent);background:var(--accent-soft)}
+.node.atk{border-color:var(--bad)}
+.node.dev{border-color:var(--warn)}
+.node.adm{border-color:var(--ok)}
+.arrow{font-size:1.6rem;color:var(--muted);text-align:center}
+.wifi{grid-column:1/-1;text-align:center;background:var(--code);border-radius:10px;padding:6px;font-size:.92rem}
+@media (max-width:640px){
+  .diagram{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg)}
+}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
+ol.steps li{counter-increment:s;position:relative;padding:10px 54px 10px 14px;margin:8px 0;
+  background:var(--card);border:1px solid var(--line);border-radius:12px}
+ol.steps li::before{content:counter(s);position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;
+  background:var(--accent);color:#fff;display:grid;place-items:center;font-family:system-ui,sans-serif;font-weight:700;font-size:.95rem}
+:root[data-theme="dark"] ol.steps li::before{color:#111}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) ol.steps li::before{color:#111}}
+footer{margin-top:40px;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<main>
+
+<p class="en">IoT Honeypot &amp; AI Intrusion Detection — Projet 10</p>
+<h1>حارس ذكي للأجهزة المتصلة</h1>
+<p class="lead">شرح مبسّط لمشروع «مصيدة إنترنت الأشياء وكشف التسلّل بالذكاء الاصطناعي» باستعمال حاسوب <span class="en">Raspberry Pi</span>، لشخص لا يعرف شيئًا عن الموضوع.</p>
+
+<nav class="toc" aria-label="المحتويات">
+  <a href="#image">الصورة العامة</a><a href="#mots">الكلمات الصعبة</a><a href="#roles">من يفعل ماذا</a>
+  <a href="#liens">العلاقات</a><a href="#cycle">عمل الحارس</a><a href="#etapes">مراحل التشغيل</a>
+  <a href="#demo">العرض</a><a href="#limites">الحدود</a>
+</nav>
+
+<section id="image">
+<h2>١. الصورة التي يجب تذكّرها: عمارة وحارسها</h2>
+<div class="card">
+<ul>
+  <li><b>السكان</b> هم الأجهزة الصغيرة المتصلة (بطاقات <span class="en">ESP</span>).</li>
+  <li><b>الحارس</b> هو حاسوب <span class="en">Raspberry Pi</span>.</li>
+  <li><b>اللص</b> هو جهاز <span class="en">Kali Linux</span>.</li>
+  <li><b>المدير</b> الذي يراقب الشاشات هو أنت أمام حاسوب <span class="en">Mac</span>.</li>
+  <li><b>الشارع</b> الذي يمرّ منه الجميع هو شبكة الـ<span class="en">Wi-Fi</span> التي ينشئها الهاتف.</li>
+</ul>
+<p>الحارس يستلم رسائل السكان، ويضع <b>أبوابًا مزيّفة</b> ليكشف اللصوص، ويلاحظ التصرفات الغريبة، ثم <b>يغلق الباب</b> في وجه المخطئ.</p>
+</div>
+</section>
+
+<section id="mots">
+<h2>٢. شرح الكلمات الصعبة</h2>
+
+<h3>الأجهزة</h3>
+<div class="table-wrap"><table>
+<tr><th>الكلمة</th><th>الشرح البسيط</th></tr>
+<tr><td>جهاز متصل <span class="en">(IoT)</span></td><td>جهاز موصول بالإنترنت: كاميرا، مقبس، حسّاس. <span class="en">IoT</span> تعني «إنترنت الأشياء».</td></tr>
+<tr><td><span class="en">ESP8266 / ESP32</span></td><td>بطاقتان إلكترونيتان صغيرتان ورخيصتان فيهما <span class="en">Wi-Fi</span>. هما «أجهزتنا المتصلة».</td></tr>
+<tr><td>حسّاس <span class="en">DHT11</span></td><td>قطعة صغيرة تقيس <b>درجة الحرارة</b> و<b>رطوبة الهواء</b>.</td></tr>
+<tr><td><span class="en">Raspberry Pi</span></td><td>حاسوب صغير جدًا بحجم بطاقة بنكية. هنا هو الحارس.</td></tr>
+<tr><td>البوّابة <span class="en">(Passerelle)</span></td><td>الحاسوب الموضوع بين الأجهزة وباقي الشبكة، يراقبها ويحميها.</td></tr>
+<tr><td><span class="en">Kali Linux</span></td><td>نظام مخصّص لاختبار الأمان. هنا يؤدي دور القرصان.</td></tr>
+<tr><td>آلة افتراضية <span class="en">(VM)</span></td><td>حاسوب «وهمي» يعمل داخل حاسوب الـ<span class="en">Mac</span>. جهاز <span class="en">Kali</span> واحد منها.</td></tr>
+</table></div>
+
+<h3>الشبكة</h3>
+<div class="table-wrap"><table>
+<tr><th>الكلمة</th><th>الشرح البسيط</th></tr>
+<tr><td>عنوان <span class="en">IP</span></td><td>«رقم بيت» الجهاز في الشبكة، مثل <span class="ltr">10.52.126.102</span>.</td></tr>
+<tr><td>المنفذ <span class="en">(Port)</span></td><td>رقم <b>باب</b> في الجهاز. لكل خدمة بابها (الباب <span class="ltr">8080</span> للكاميرا مثلًا).</td></tr>
+<tr><td>الحزمة <span class="en">(Paquet)</span></td><td>قطعة صغيرة من رسالة تنتقل في الشبكة، مثل رسالة بريدية.</td></tr>
+<tr><td>حركة المرور <span class="en">(Trafic)</span></td><td>مجموع الحزم التي تتنقّل: هي «حركة السير» في الشارع.</td></tr>
+<tr><td><span class="en">SSH</span></td><td>طريقة آمنة للتحكم في حاسوب عن بُعد بكتابة الأوامر.</td></tr>
+<tr><td>نقطة اتصال <span class="en">(Hotspot)</span></td><td>شبكة لاسلكية ينشئها الهاتف عبر «مشاركة الاتصال».</td></tr>
+<tr><td><span class="en">MQTT</span></td><td>نظام مراسلة خفيف جدًا مصنوع للأجهزة المتصلة.</td></tr>
+<tr><td>الوسيط <span class="en">(Broker / Mosquitto)</span></td><td><b>صندوق البريد</b>: تضع فيه البطاقات رسائلها.</td></tr>
+</table></div>
+
+<h3>الهجمات</h3>
+<div class="table-wrap"><table>
+<tr><th>الكلمة</th><th>الشرح البسيط</th></tr>
+<tr><td>شبكة بوت <span class="en">(Botnet)</span> / <span class="en">Mirai</span></td><td>«جيش» من الأجهزة المخترقة يتحكم فيها قرصان واحد. <span class="en">Mirai</span> هو الأشهر.</td></tr>
+<tr><td>مسح المنافذ <span class="en">(Scan)</span></td><td>القرصان يطرق كل الأبواب ليعرف أيّها مفتوح.</td></tr>
+<tr><td>القوة العمياء <span class="en">(Brute-force)</span></td><td>تجربة مئات كلمات السر حتى يجد الصحيحة.</td></tr>
+<tr><td>الإغراق <span class="en">(Flood)</span></td><td>إرسال عدد هائل من الرسائل دفعة واحدة لإغراق الخدمة.</td></tr>
+<tr><td><span class="en">Telnet</span></td><td>خدمة قديمة للاتصال عن بُعد بلا حماية: الباب المفضّل لـ<span class="en">Mirai</span>.</td></tr>
+</table></div>
+
+<h3>الدفاع</h3>
+<div class="table-wrap"><table>
+<tr><th>الكلمة</th><th>الشرح البسيط</th></tr>
+<tr><td>مصيدة العسل <span class="en">(Honeypot)</span></td><td><b>باب مزيّف</b> يجذب القرصان ويسجّل كل ما يفعله.</td></tr>
+<tr><td><span class="en">Cowrie</span></td><td>مصيدة تقلّد خدمتَي <span class="en">Telnet</span> و<span class="en">SSH</span> مزيّفتين.</td></tr>
+<tr><td><span class="en">Docker</span> / الحاوية</td><td><b>صندوق مغلق</b> يعمل فيه برنامج معزولًا عن الباقي. إن اختُرقت مصيدة، لا يُخترق الباقي.</td></tr>
+<tr><td><span class="en">IDS</span></td><td>«نظام كشف التسلّل»: البرنامج الذي يراقب ويكتشف الهجمات.</td></tr>
+<tr><td>الجدار الناري <span class="en">(iptables)</span></td><td><b>البوّاب</b> الذي يسمح للحزم بالمرور أو يمنعها. <span class="en">iptables</span> هو جدار لينكس.</td></tr>
+<tr><td>القائمة البيضاء</td><td>الأجهزة الموثوقة التي <b>لا تُحظر أبدًا</b> (حاسوبك، الهاتف، الحارس نفسه).</td></tr>
+<tr><td>لوحة التحكم <span class="en">(Dashboard)</span></td><td>صفحة ويب تعرض كل شيء مباشرة: شاشات مراقبة الحارس.</td></tr>
+</table></div>
+
+<h3>الذكاء الاصطناعي</h3>
+<div class="table-wrap"><table>
+<tr><th>الكلمة</th><th>الشرح البسيط</th></tr>
+<tr><td>النموذج <span class="en">(IA)</span></td><td>برنامج <b>يتعلّم من الأمثلة</b> بدل اتباع قواعد مكتوبة باليد.</td></tr>
+<tr><td>التدريب</td><td>عرض أمثلة كثيرة على النموذج («هذا عادي»، «هذا هجوم») ليتعلّم.</td></tr>
+<tr><td>الالتقاط <span class="en">(Capture)</span></td><td>تسجيل حركة المرور بضع دقائق لصنع هذه الأمثلة.</td></tr>
+<tr><td>الغابة العشوائية <span class="en">(Random Forest)</span></td><td>ذكاء مكوّن من ١٠٠ <b>شجرة أسئلة</b> صغيرة («أكثر من ٥٠ حزمة؟»). كل شجرة تصوّت، والأغلبية تقرّر.</td></tr>
+<tr><td>النتيجة <span class="en">(Score)</span></td><td>العلامة التي يعطيها النموذج، من ٠ (عادي) إلى ١ (هجوم مؤكد).</td></tr>
+<tr><td>العتبة <span class="ltr">0.70</span></td><td>ابتداءً من هذه العلامة يحدث الحظر.</td></tr>
+<tr><td><span class="en">SHAP</span></td><td>طريقة تشرح <b>لماذا</b> قرّر النموذج: «حُظر لأن عدد الحزم والأبواب المطروقة كبير».</td></tr>
+<tr><td>الدقّة / الاسترجاع / <span class="en">F1</span></td><td>علامات جودة النموذج. الدقّة: حين يقول «هجوم»، هل هو محق؟ الاسترجاع: هل يجد كل الهجمات؟ <span class="en">F1</span>: معدّل الاثنين.</td></tr>
+</table></div>
+</section>
+
+<section id="roles">
+<h2>٣. من يفعل ماذا</h2>
+<div class="table-wrap"><table>
+<tr><th>الطرف</th><th>العنوان</th><th>الدور</th></tr>
+<tr><td><span class="en">Raspberry Pi 4</span></td><td><span class="ltr">10.52.126.102</span></td><td>الحارس: يستلم، يصطاد، يكتشف، يحظر، يعرض</td></tr>
+<tr><td><span class="en">ESP8266</span> + <span class="en">DHT11</span></td><td><span class="ltr">.144</span></td><td>الساكن الأول: يرسل قياسات <b>حقيقية</b> كل ٥ ثوانٍ</td></tr>
+<tr><td><span class="en">ESP32</span></td><td><span class="ltr">.99</span></td><td>الساكن الثاني: يرسل قياسات <b>مُختلَقة</b> (لا حسّاس عليه)</td></tr>
+<tr><td><span class="en">Kali Linux</span></td><td>يُتحقَّق منه</td><td>لص المختبر</td></tr>
+<tr><td><span class="en">Mac</span></td><td><span class="ltr">.252</span></td><td>المدير: يثبّت، يأمر، يشاهد لوحة التحكم</td></tr>
+<tr><td>الهاتف <span class="en">Redmi 13C</span></td><td><span class="ltr">.49</span></td><td>الشارع: الـ<span class="en">Wi-Fi</span> الذي يربط الجميع</td></tr>
+</table></div>
+<div class="note"><b>تنبيه:</b> حاسوب الـ<span class="en">Raspberry Pi</span> يحلّ الآن محلّ الآلة الافتراضية <span class="en">debian</span> التي كانت تؤدّي دور الحارس من قبل.</div>
+</section>
+
+<section id="liens">
+<h2>٤. كيف يرتبط الجميع</h2>
+<div class="diagram" role="img" aria-label="مخطط العلاقات بين المكوّنات">
+  <div class="col">
+    <div class="node dev"><strong><span class="en">ESP8266</span> + <span class="en">DHT11</span></strong>قياسات حقيقية</div>
+    <div class="node dev"><strong><span class="en">ESP32</span></strong>قياسات مُختلَقة</div>
+  </div>
+  <div class="arrow" aria-hidden="true">←</div>
+  <div class="node gw"><strong><span class="en">Raspberry Pi</span> — الحارس</strong>
+    صندوق البريد <span class="ltr">1883</span><br>
+    الأبواب المزيّفة <span class="ltr">23</span> <span class="ltr">2222</span> <span class="ltr">8080</span><br>
+    الكاشف: مراقبة ← ذكاء ← <span class="en">SHAP</span><br>
+    الجدار الناري<br>
+    لوحة التحكم <span class="ltr">5000</span></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="col">
+    <div class="node atk"><strong><span class="en">Kali</span> — اللص</strong>يهاجم الحارس</div>
+    <div class="node adm"><strong><span class="en">Mac</span> — أنت</strong>يرى لوحة التحكم ويرسل الأوامر</div>
+  </div>
+  <div class="wifi">الجميع يمرّ عبر <span class="en">Wi-Fi</span> الهاتف <span class="en">Redmi 13C</span></div>
+</div>
+
+<div class="table-wrap"><table>
+<tr><th>من ← إلى</th><th>ما الذي ينتقل</th><th>الهدف</th></tr>
+<tr><td>البطاقات ← الحارس</td><td>رسائل <span class="en">MQTT</span> بالقياسات</td><td>حركة <b>عادية</b> يجب السماح بها</td></tr>
+<tr><td>البطاقات ← الحارس (بعد الزر)</td><td>دفعات من الرسائل</td><td>محاكاة <b>جهاز مخترق</b></td></tr>
+<tr><td><span class="en">Kali</span> ← الحارس</td><td>مسح، تجربة كلمات سر، إغراق</td><td>حركة <b>هجوم</b></td></tr>
+<tr><td>الحارس ← <span class="en">Mac</span></td><td>صفحة لوحة التحكم</td><td>المراقبة</td></tr>
+<tr><td><span class="en">Mac</span> ← الحارس</td><td>أوامر <span class="en">SSH</span></td><td>التثبيت والتحكم</td></tr>
+<tr><td>الحارس ← المهاجم</td><td><b>لا شيء</b> بعد الحظر</td><td>العزل</td></tr>
+</table></div>
+</section>
+
+<section id="cycle">
+<h2>٥. ما يفعله الحارس كل ثانيتين</h2>
+<ol class="steps">
+  <li><b>ينظر</b> إلى حركة المرور مدة ثانيتين.</li>
+  <li><b>يحسب</b> لكل جهاز ٧ أرقام: عدد الحزم، حجمها، متوسط الحجم، طلبات الاتصال، عدد الأبواب المطروقة، باب <span class="en">MQTT</span>، باب مصيدة.</li>
+  <li><b>يسأل الذكاء الاصطناعي</b> عن علامة بين ٠ و١.</li>
+  <li><b>يسأل <span class="en">SHAP</span></b> عن الأسباب الثلاثة الرئيسية.</li>
+  <li><b>إن تجاوزت العلامة <span class="ltr">0.70</span></b> يغلق الباب في وجه ذلك الجهاز ويعرض تنبيهًا.</li>
+  <li><b>القائمة البيضاء</b>: حاسوبك والهاتف والحارس لا يُحظرون أبدًا.</li>
+  <li>يستطيع المدير <b>إعادة فتح الباب</b> بزر «إلغاء الحظر».</li>
+</ol>
+</section>
+
+<section id="etapes">
+<h2>٦. مراحل التشغيل مع الـ<span class="en">Raspberry Pi</span></h2>
+<div class="table-wrap"><table>
+<tr><th>#</th><th>المرحلة</th><th>بعبارة بسيطة</th><th>الحالة</th></tr>
+<tr><td>١</td><td>إيجاد الحارس</td><td>البحث عنه في الشارع</td><td class="ok">تمّ</td></tr>
+<tr><td>٢</td><td>الاتصال عبر <span class="en">SSH</span></td><td>القدرة على إعطائه الأوامر</td><td class="ok">تمّ</td></tr>
+<tr><td>٣</td><td>تثبيت البرامج</td><td>إعطاؤه أدواته</td><td class="todo">جارٍ</td></tr>
+<tr><td>٤</td><td>الإعداد</td><td>إخباره بعناوين الجميع</td><td class="todo">لاحقًا</td></tr>
+<tr><td>٥</td><td>تشغيل المصائد</td><td>تركيب الأبواب المزيّفة</td><td class="todo">لاحقًا</td></tr>
+<tr><td>٦</td><td>إعادة برمجة البطاقات</td><td>إخبار السكان بمكان الحارس</td><td class="todo">لاحقًا</td></tr>
+<tr><td>٧</td><td>الالتقاط</td><td>تسجيل أمثلة عادية وأمثلة هجوم (ستضغط زرًّا)</td><td class="todo">لاحقًا</td></tr>
+<tr><td>٨</td><td>تدريب الذكاء</td><td>تعليمه الفرق</td><td class="todo">لاحقًا</td></tr>
+<tr><td>٩</td><td>بدء الحراسة</td><td>الحارس يبدأ عمله</td><td class="todo">لاحقًا</td></tr>
+<tr><td>١٠</td><td>الاختبار الكامل</td><td>التأكد أن كل شيء يعمل</td><td class="todo">لاحقًا</td></tr>
+</table></div>
+</section>
+
+<section id="demo">
+<h2>٧. العرض في ست لحظات</h2>
+<ol class="steps">
+  <li><b>كل شيء هادئ</b>: البطاقتان ترسلان قياساتهما، ولا تنبيه.</li>
+  <li><b>الحسّاس حقيقي</b>: تنفخ عليه فترتفع الرطوبة على الشاشة.</li>
+  <li><b>القرصان يهاجم</b>: <span class="en">Kali</span> يطرق كل الأبواب، يظهر التنبيه مع أسبابه، ويُحظر <span class="en">Kali</span>.</li>
+  <li><b>المذنب وحده يُعاقَب</b>: في الأثناء تواصل البطاقتان إرسال قياساتهما.</li>
+  <li><b>ساكن يُخترق</b>: تضغط زر <span class="en">FLASH</span>، فتنفلت البطاقة وتُعزل، بينما تواصل الأخرى عملها.</li>
+  <li><b>العودة إلى الوضع الطبيعي</b>: ضغطة ثانية ثم «إلغاء الحظر»، فتعود البطاقة.</li>
+</ol>
+</section>
+
+<section id="limites">
+<h2>٨. حدود المشروع ببساطة</h2>
+<div class="card">
+<ul>
+  <li>تعلّم الذكاء الاصطناعي من <b>أمثلة قليلة</b>، في يوم واحد.</li>
+  <li>يتعرّف جيدًا على الهجمات <b>التي عُرضت عليه</b>، لكن لا دليل على أنه سيتعرّف على هجوم جديد.</li>
+  <li>القرصان الذي <b>يغيّر عنوانه</b> يستطيع الالتفاف على الحظر.</li>
+  <li>الأرقام الحالية (مثل <span class="en">F1</span> = <span class="ltr">94.6%</span>) جاءت من <b>الحارس الافتراضي القديم</b>. أرقام الـ<span class="en">Raspberry Pi</span> ستُقاس بعد التثبيت.</li>
+</ul>
+</div>
+<div class="note"><b>قاعدة أخلاقية:</b> كل الهجمات موجّهة فقط إلى أجهزة المختبر الخاصة بنا. مهاجمة شبكة أو جهاز دون إذن ممنوعة.</div>
+</section>
+
+<footer>مشروع ١٠ — برمجة إنترنت الأشياء · <span class="en">github.com/mouha-byte/iot</span></footer>
+</main>
+</body>
+</html>

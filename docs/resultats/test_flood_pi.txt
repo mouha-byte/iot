@@ -1,0 +1,6 @@
+[OK] ESP8266 (10.52.126.144) isolé
+{"timestamp": "2026-12-06T23:12:25.105641+00:00", "src_ip": "10.52.126.144", "probability": 1.0, "pkt_count": 94, "syn_count": 0, "unique_dst_ports": 1, "isolated": true, "response_ms": 2153.3, "shap_top3": [{"feature": "pkt_count", "value": 94.0, "impact": 0.
+[OK] l'autre carte (10.52.126.99) continue d'émettre
+[OK] ESP32 (10.52.126.99) isolé
+{"timestamp": "2026-12-06T23:13:57.055457+00:00", "src_ip": "10.52.126.99", "probability": 1.0, "pkt_count": 100, "syn_count": 0, "unique_dst_ports": 1, "isolated": true, "response_ms": 2156.3, "shap_top3": [{"feature": "pkt_count", "value": 100.0, "impact": 0
+[OK] l'autre carte (10.52.126.144) continue d'émettre

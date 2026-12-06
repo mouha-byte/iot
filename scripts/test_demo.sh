@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Test de bout en bout, lancé depuis le Mac (accès SSH par clé aux deux VMs).
 #   ./scripts/test_demo.sh <IP_PASSERELLE> <IP_KALI> [cle_ssh]
+# Utilisateur de la passerelle : GW_USER (kali par défaut, pi sur un Raspberry Pi).
 # Les attaques visent UNIQUEMENT la passerelle du laboratoire.
 set -uo pipefail
 G="${1:?IP passerelle}"; K="${2:?IP Kali}"; KEY="${3:-$HOME/.ssh/iot_lab}"
 SSH=(ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=8)
-gw()   { "${SSH[@]}" "kali@$G" "$@"; }
+gw()   { "${SSH[@]}" "${GW_USER:-kali}@$G" "$@"; }
 kali() { "${SSH[@]}" "kali@$K" "$@"; }
 PASS=0; FAIL=0
 check() { if eval "$2" >/dev/null 2>&1; then echo "  [OK]    $1"; PASS=$((PASS+1)); else echo "  [ECHEC] $1"; FAIL=$((FAIL+1)); fi; }
