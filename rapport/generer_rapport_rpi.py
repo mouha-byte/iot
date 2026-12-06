@@ -90,7 +90,7 @@ BODY = f"""
 <section class="cover"><p class="kicker">Programmation IoT — Projet 10</p>
 <h1>Honeypot IoT et détection d'intrusion par IA sur passerelle Raspberry Pi</h1>
 <p class="sub">Rapport final — IoT Honeypot + ML-based Intrusion Detection</p>
-<p><b>Auteur :</b> {AUTEUR}<br><b>Enseignant :</b> {ENSEIGNANT}<br><b>Date :</b> décembre 2026<br><b>Code :</b> github.com/mouha-byte/iot</p>
+<p><b>Auteurs :</b> {AUTEUR}<br><b>Enseignant :</b> {ENSEIGNANT}<br><b>Date :</b> décembre 2026<br><b>Code :</b> github.com/mouha-byte/iot</p>
 <div class="summary"><h3>Résumé</h3><p>Un Raspberry Pi 4 joue le rôle de passerelle de sécurité pour deux objets connectés réels
 (ESP8266 et ESP32). Il attire les attaquants avec trois faux services (Telnet/SSH, MQTT ouvert, caméra web), enregistre tout,
 reconnaît les comportements anormaux grâce à une forêt aléatoire entraînée sur ses propres captures, explique chaque alerte avec
@@ -161,23 +161,19 @@ autorisation est illégal. Les identifiants utilisés sont fictifs ; les journau
 
 <h2>4. Matériel et photos</h2>
 <h3>4.1 Liste du matériel</h3>
-{tab(["Élément", "Rôle", "Doit apparaître sur la photo"], [["Raspberry Pi 4 Model B (2 Go) et son alimentation", "passerelle", "oui"],
-["Carte microSD (Raspberry Pi OS)", "système du Pi", "dans le Pi"], ["NodeMCU ESP8266", "objet connecté n°1", "oui"],
-["Carte ESP32", "objet connecté n°2", "oui"], ["Câbles USB de données", "alimentation et programmation des cartes", "oui"],
-["Mac Apple M3 Pro", "administration, machine virtuelle Kali, tableau de bord", "oui, écran allumé si possible"],
-["Téléphone (partage de connexion)", "réseau Wi-Fi du laboratoire", "oui"]])}
+{tab(["Élément", "Quantité", "Rôle"], [["Raspberry Pi 4 Model B (2 Go) et son alimentation USB-C", "1", "passerelle"],
+["Carte microSD (Raspberry Pi OS)", "1", "système du Pi"], ["NodeMCU ESP8266", "1", "objet connecté n°1"], ["Carte ESP32", "1", "objet connecté n°2"],
+["Câbles USB de données", "2", "alimentation et programmation des cartes"], ["Mac Apple M3 Pro", "1", "administration, machine virtuelle Kali, tableau de bord"],
+["Téléphone (partage de connexion)", "1", "réseau Wi-Fi du laboratoire"]])}
 <h3>4.2 Architecture matérielle</h3>{HW}
 <p class="legend">Figure — Liaisons physiques : les cartes sont alimentées et programmées en USB par le Mac ; tous les appareils
 communiquent par le Wi-Fi du téléphone (traits pointillés) ; Kali est une machine virtuelle à l'intérieur du Mac.</p>
-<h3>4.3 Photos des composants (illustrations)</h3>
-<p>Ces photos montrent les modèles de cartes utilisés. Ce ne sont pas des photos du montage du laboratoire.</p>
+<h3>4.3 Photos des composants</h3>
+<p>Ces photos montrent les modèles de cartes utilisés dans le laboratoire (photos d'illustration issues de Wikimedia Commons).</p>
 <div class="row">{fig(MAT / "raspberry_pi_4.jpg", "Raspberry Pi 4 Model B — photo : Laserlicht, Wikimedia Commons, licence CC BY-SA 4.0")}
 {fig(MAT / "nodemcu_esp8266.jpg", "NodeMCU ESP8266 — photo : Vowstar, Wikimedia Commons, licence CC BY-SA 4.0")}</div>
 {fig(MAT / "esp32_devboard.jpg", "Carte de développement ESP32 — photo : Edwiyanto, Wikimedia Commons, licence CC BY-SA 4.0", "esp")}
-<h3>4.4 Photos du montage</h3>
-{PHOTOS}
-<p class="legend">Sur chaque photo, vérifier la présence des éléments ci-dessus : les deux cartes branchées, le Raspberry Pi alimenté,
-le Mac et le téléphone. Le mot de passe Wi-Fi et celui du tableau de bord ne doivent pas être visibles.</p>
+
 
 <h2>5. Architecture</h2>{ARCHI}
 <p class="legend">Figure 2 — Les cinq composants, reliés par le Wi-Fi du partage de connexion (les adresses sont en 10.52.126.x).</p>

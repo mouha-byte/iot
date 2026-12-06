@@ -9,8 +9,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-AUTEUR = "[Nom et prénom à compléter]"
-ENSEIGNANT = "[Enseignant à compléter]"
+AUTEUR = "Mouhanned Maliki et Ahlem Horcheni"
+ENSEIGNANT = "Lamia Chaari"
 DHT11_BRANCHE = True       # passez à True quand la télémétrie affiche "capteur":"dht11"
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +63,7 @@ BODY = f"""
 <p class="kicker">Programmation IoT — Édition 2026</p>
 <h1>Honeypot IoT et détection d'intrusion par IA sur passerelle</h1>
 <p class="sub">Projet 10 — Rapport technique</p>
-<p><b>Auteur :</b> {AUTEUR}<br><b>Enseignant :</b> {ENSEIGNANT}<br><b>Date :</b> 29 novembre 2026<br>
+<p><b>Auteurs :</b> {AUTEUR}<br><b>Enseignant :</b> {ENSEIGNANT}<br><b>Date :</b> 29 novembre 2026<br>
 <b>Code source :</b> github.com/mouha-byte/iot</p>
 <div class="summary"><h3>Résumé</h3>
 <p>Une passerelle IoT virtualisée attire les attaquants avec trois leurres (Telnet/SSH, MQTT, caméra IP), détecte les

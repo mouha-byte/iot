@@ -1,5 +1,7 @@
 # Honeypot IoT et détection d'intrusion par IA sur passerelle (Projet 10)
 
+**Auteurs :** Mouhanned Maliki et Ahlem Horcheni · **Encadrante :** Lamia Chaari
+
 Un **gardien intelligent pour objets connectés** : il attire les attaquants avec de faux services, observe le réseau,
 reconnaît les comportements anormaux avec une intelligence artificielle, **explique** sa décision et **bloque**
 automatiquement la machine fautive. Un tableau de bord montre tout en direct.

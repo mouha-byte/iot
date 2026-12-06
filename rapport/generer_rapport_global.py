@@ -51,7 +51,7 @@ BODY = f"""
 <section class="cover"><p class="kicker">Programmation IoT — Projet 10</p>
 <h1>Un gardien intelligent pour objets connectés</h1>
 <p class="sub">Rapport global expliqué pas à pas : honeypot IoT et détection d'intrusion par IA<br>avec un ESP8266, un ESP32 et un capteur DHT11</p>
-<p><b>Auteur :</b> {AUTEUR}<br><b>Enseignant :</b> {ENSEIGNANT}<br><b>Date :</b> 29 novembre 2026<br><b>Code :</b> github.com/mouha-byte/iot</p>
+<p><b>Auteurs :</b> {AUTEUR}<br><b>Enseignant :</b> {ENSEIGNANT}<br><b>Date :</b> 29 novembre 2026<br><b>Code :</b> github.com/mouha-byte/iot</p>
 <div class="summary"><h3>Le projet en cinq lignes</h3><p>Des petits objets connectés envoient des mesures à un ordinateur « gardien ».
 Le gardien tend des pièges aux pirates, observe le réseau, reconnaît les comportements anormaux grâce à une intelligence artificielle,
 explique sa décision et coupe automatiquement la machine fautive. Un tableau de bord montre tout en direct.</p></div></section>
